@@ -917,6 +917,24 @@ class OtherModelTests(SimpleTestCase):
 
         self.assertFalse(Child.check())
 
+    def test_ordering_allows_isnull_lookup(self):
+        class Product(models.Model):
+            name = models.CharField(max_length=100)
+            parent = models.ForeignKey('self', models.CASCADE, null=True, blank=True)
+
+        class Supply(models.Model):
+            name = models.CharField(max_length=100)
+            product = models.ForeignKey(Product, models.CASCADE)
+
+        class Stock(models.Model):
+            quantity = models.IntegerField()
+            supply = models.ForeignKey(Supply, models.CASCADE)
+
+            class Meta:
+                ordering = ['supply__product__parent__isnull']
+
+        self.assertEqual(Stock.check(), [])
+
     def test_name_beginning_with_underscore(self):
         class _Model(models.Model):
             pass
